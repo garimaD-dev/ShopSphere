@@ -31,6 +31,7 @@ const productSchema=new mongoose.Schema({
         }
     ],
     stock:{
+        required:true,
         type:Number,
         default:0
     }
