@@ -32,13 +32,17 @@ async function registerUser(req,res){
         })
 
         //publish user created event to rabbitMQ
-        await publishToQueue('AUTH_NOTIFICATION.USER_CREATED',{
+        await Promise.all([
+            publishToQueue('AUTH_NOTIFICATION.USER_CREATED',{
                 id:user._id,
                 username:user.username,
                 email:user.email,
                 fullName:user.fullName,
                 role:user.role
-            })
+            }),
+            publishToQueue('AUTH_SELLER_DASHBOARD.USER_CREATED', user)
+        ])
+
 
         const token =jwt.sign({
             id:user._id,
