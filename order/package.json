@@ -11,6 +11,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "amqplib": "^2.4.5",
     "axios": "^1.19.0",
     "cookie-parser": "^1.4.7",
     "dotenv": "^17.4.2",
@@ -26,6 +27,8 @@
   },
   "jest": {
     "testEnvironment": "node",
-    "setupFilesAfterEnv": ["<rootDir>/test/jest.setup.js"]
+    "setupFilesAfterEnv": [
+      "<rootDir>/test/jest.setup.js"
+    ]
   }
 }
