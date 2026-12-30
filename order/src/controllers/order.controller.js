@@ -1,5 +1,6 @@
 const orderModel=require('../models/order.model');
 const axios=require('axios');
+const {publishToQueue}=require('../broker/broker');
 
 async function createOrder(req,res){
     const user=req.user;
@@ -61,12 +62,16 @@ async function createOrder(req,res){
             shippingAddress:req.body.shippingAddress
         })
 
+        //publish order created event to RabbitMQ
+        await publishToQueue("ORDER_SELLER_DASHBOARD.ORDER_CREATED", order);
+
         return res.status(201).json({
             message: "Order created successfully",
             order
         });
     }
     catch(err){
+         console.log("Order creation failed!");
         return res.status(500).json({
             message:"Internal server error",
             error:err.message
