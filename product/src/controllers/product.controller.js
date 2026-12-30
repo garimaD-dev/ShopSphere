@@ -1,7 +1,8 @@
 const mongoose = require('mongoose');
 const productModel=require('../models/product.model');
 const imagekitService=require('../service/imagekit.service');
-const userModel = require('../../../../shopsphere/auth/src/models/user.model');
+const userModel = require('../../../auth/src/models/user.model');
+const  {publishToQueue} =require('../broker/broker');
 
 async function createProduct(req,res){
     try{
@@ -22,13 +23,19 @@ async function createProduct(req,res){
 
         const images=await Promise.all((req.files || []).map(file=> imagekitService.uploadImage({buffer: file.buffer})));
 
+        
+
         const product= await productModel.create({
             title,
             description,
             price,
             seller,
-            images
+            images,
         })
+
+        //publish product created event to RabbitMQ
+        await publishToQueue('PRODUCT_SELLER_DASHBOARD.PRODUCT_CREATED',product);
+
         return res.status(201).json({
             message:"Product Created",
             data: product,
